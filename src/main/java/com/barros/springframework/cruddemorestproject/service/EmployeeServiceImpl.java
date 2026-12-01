@@ -1,41 +1,47 @@
 package com.barros.springframework.cruddemorestproject.service;
 
-import com.barros.springframework.cruddemorestproject.dao.EmployeeDAO;
+import com.barros.springframework.cruddemorestproject.dao.EmployeeRepository;
 import com.barros.springframework.cruddemorestproject.entity.Employee;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService{
-    private EmployeeDAO employeeDAO;
+    private EmployeeRepository employeeRepository;
 
-    public EmployeeServiceImpl(EmployeeDAO employeeDAO) {
-        this.employeeDAO = employeeDAO;
+    public EmployeeServiceImpl(EmployeeRepository employeeDAO) {
+        this.employeeRepository = employeeDAO;
     }
 
     @Override
-    @Transactional
     public List<Employee> findAll() {
-        return employeeDAO.findAll();
+        return employeeRepository.findAll();
     }
 
     @Override
-    @Transactional
-    public Employee getEmployee(int id) {
-        return employeeDAO.getEmployee(id);
+    public Employee findById(int id) {
+        Optional<Employee> result = employeeRepository.findById(id); //Optional is needed in JPA
+        Employee theEmployee = null;
+        if(result.isPresent()){
+            theEmployee =  result.get();
+        }
+        else{
+            throw new RuntimeException("Employee not found - " + id);
+        }
+        return theEmployee;
     }
 
     @Override
-    @Transactional
     public Employee save(Employee theEmployee) {
-        return employeeDAO.save(theEmployee);
+        return employeeRepository.save(theEmployee);
     }
 
     @Override
     @Transactional
     public void deleteById(int id) {
-        employeeDAO.deleteById(id);
+        employeeRepository.deleteById(id);
     }
 }

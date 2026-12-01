@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface EmployeeService {
     List<Employee> findAll();
-    Employee getEmployee(int id);
+    Employee findById(int id);
     Employee save(Employee theEmployee);
     void deleteById(int id);
 }

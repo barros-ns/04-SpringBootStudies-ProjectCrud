@@ -1,13 +1,10 @@
 package com.barros.springframework.cruddemorestproject.rest;
 
-import com.barros.springframework.cruddemorestproject.dao.EmployeeDAO;
 import com.barros.springframework.cruddemorestproject.entity.Employee;
 import com.barros.springframework.cruddemorestproject.service.EmployeeService;
-import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.json.JsonMapper;
 
-import javax.swing.text.html.HTML;
 import java.util.List;
 import java.util.Map;
 
@@ -32,7 +29,7 @@ public class EmployeeRestController {
     @GetMapping("/employees/{employeeId}")
     public Employee getEmployee(@PathVariable int employeeId){
 
-        Employee employee = employeeService.getEmployee(employeeId);
+        Employee employee = employeeService.findById(employeeId);
 
         if(employee == null){
             throw new RuntimeException("Employee not found - " + employeeId);
@@ -59,7 +56,7 @@ public class EmployeeRestController {
     @PatchMapping("/employees/{employeeId}")
     public Employee patchEmployee(@PathVariable int employeeId,
                                   @RequestBody Map<String, Object> patchPayload){
-        Employee tempEmployee = employeeService.getEmployee(employeeId);
+        Employee tempEmployee = employeeService.findById(employeeId);
 
         //throw exception if null
         if(tempEmployee == null){
@@ -82,12 +79,12 @@ public class EmployeeRestController {
 
     @DeleteMapping("/employees/{employeeId}")
     public String deleteId(@PathVariable int employeeId){
-        Employee tempEmployee = employeeService.getEmployee(employeeId);
+        Employee tempEmployee = employeeService.findById(employeeId);
 
         if(tempEmployee == null){
             throw new RuntimeException("Employee id not found - " + employeeId);
         }
-        
+
         employeeService.deleteById(employeeId);
 
         return "Deleted employee id - " + employeeId;
