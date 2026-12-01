@@ -9,11 +9,13 @@ import java.util.List;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService{
-    EmployeeDAO employeeDAO;
+    private EmployeeDAO employeeDAO;
 
     public EmployeeServiceImpl(EmployeeDAO employeeDAO) {
         this.employeeDAO = employeeDAO;
     }
+
+
 
     @Override
     @Transactional

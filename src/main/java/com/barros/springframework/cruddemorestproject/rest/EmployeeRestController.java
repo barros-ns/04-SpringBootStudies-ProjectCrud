@@ -5,18 +5,22 @@ import com.barros.springframework.cruddemorestproject.entity.Employee;
 import com.barros.springframework.cruddemorestproject.service.EmployeeService;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.json.JsonMapper;
 
 import javax.swing.text.html.HTML;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
 public class EmployeeRestController {
     //inject employee dao
     private EmployeeService employeeService;
+    private JsonMapper jsonMapper;
 
-    public EmployeeRestController(EmployeeService employeeService) {
+    public EmployeeRestController(EmployeeService employeeService, JsonMapper jsonMapper) {
         this.employeeService = employeeService;
+        this.jsonMapper = jsonMapper;
     }
 
     //expose "/employees" and return a list of employees
@@ -49,5 +53,28 @@ public class EmployeeRestController {
     @PutMapping("/employees")
     public Employee updateEmployee(@RequestBody Employee employee){
         return employeeService.save(employee);
+    }
+
+    //add mapping for PATCH
+    @PatchMapping("/employees/{employeeId}")
+    public Employee patchEmployee(@PathVariable int employeeId,
+                                  @RequestBody Map<String, Object> patchPayload){
+        Employee tempEmployee = employeeService.getEmployee(employeeId);
+
+        //throw exception if null
+        if(tempEmployee == null){
+            throw new RuntimeException("Employee id not found - " + employeeId);
+        }
+
+        //throw exception if request body contains id key
+        if(patchPayload.containsKey("id")){
+            throw new RuntimeException("Employee id not allowed in request body - " + employeeId);
+        }
+
+        Employee patchedEmployee = jsonMapper.updateValue(tempEmployee,patchPayload);
+
+        Employee dbEmployee = employeeService.save(patchedEmployee);
+
+        return dbEmployee;
     }
 }
