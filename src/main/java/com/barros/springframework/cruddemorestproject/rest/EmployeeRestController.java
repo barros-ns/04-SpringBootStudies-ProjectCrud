@@ -45,5 +45,9 @@ public class EmployeeRestController {
         return savedEmployee;
     }
 
-    
+    //add mapping for PUT /employees
+    @PutMapping("/employees")
+    public Employee updateEmployee(@RequestBody Employee employee){
+        return employeeService.save(employee);
+    }
 }
