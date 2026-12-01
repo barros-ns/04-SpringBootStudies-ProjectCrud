@@ -77,4 +77,19 @@ public class EmployeeRestController {
 
         return dbEmployee;
     }
+
+    //Add mapping for DELETE
+
+    @DeleteMapping("/employees/{employeeId}")
+    public String deleteId(@PathVariable int employeeId){
+        Employee tempEmployee = employeeService.getEmployee(employeeId);
+
+        if(tempEmployee == null){
+            throw new RuntimeException("Employee id not found - " + employeeId);
+        }
+        
+        employeeService.deleteById(employeeId);
+
+        return "Deleted employee id - " + employeeId;
+    }
 }
